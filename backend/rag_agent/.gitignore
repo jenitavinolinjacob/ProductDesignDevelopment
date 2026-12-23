@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+chroma_db/
+bm25_cache.joblib
+index_hash.json
+data/*
+!data/.gitkeep

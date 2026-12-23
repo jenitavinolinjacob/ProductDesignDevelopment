@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NeuroFlow BioSense</string>
+    <string name="title_activity_main">NeuroFlow BioSense</string>
+    <string name="package_name">com.neuroflow.biosense</string>
+    <string name="custom_url_scheme">com.neuroflow.biosense</string>
+</resources>
