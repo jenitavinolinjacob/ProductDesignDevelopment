@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   e2e:
     name: Selenium, Appium, and load tests
@@ -21,31 +17,31 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Remove stale test report
+        run: rm -f test-results/NeuroFlow_Test_Report.xlsx
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           packages: >-
             platform-tools platforms;android-36 build-tools;36.0.0 emulator
 
       - name: Install npm dependencies
         run: npm ci
-
-      - name: Remove stale test report
-        run: rm -f test-results/NeuroFlow_Test_Report.xlsx
 
       - name: Run tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -64,10 +60,10 @@ jobs:
             node tests/run.mjs
 
       - name: Upload Excel test report
-        if: always()
-        uses: actions/upload-artifact@v4
+        if: always() && hashFiles('test-results/NeuroFlow_Test_Report.xlsx') != ''
+        uses: actions/upload-artifact@v6
         with:
           name: NeuroFlow-BioSense-test-report
           path: test-results/NeuroFlow_Test_Report.xlsx
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 30
