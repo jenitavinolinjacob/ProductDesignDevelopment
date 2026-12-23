@@ -66,6 +66,33 @@ The APK is written to
 project in Android Studio, run `npx cap open android`. A release APK for
 distribution needs a signing key and release signing configuration.
 
+## Automated testing
+
+The Selenium browser checks and five-user, one-minute load test run against a
+local Vite preview at `http://127.0.0.1:4173`. Appium checks launch the Android
+debug APK and verify the login screen and its client-side validation. They do
+not submit real account credentials or write Firebase data.
+
+Set `ANDROID_HOME` and `ANDROID_SDK_ROOT` in the terminals used for the APK
+build and Appium server. Install the Appium Android driver once, start an
+Android emulator, and start the Appium server in a separate terminal:
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+npm run test:appium:setup
+npx appium --address 127.0.0.1 --port 4723 --allow-insecure uiautomator2:chromedriver_autodownload
+```
+
+In another terminal, set the same SDK variables and run all tests with
+`npm run test:all`. Individual suites can be run with
+`npm run test:selenium`, `npm run test:appium`, or `npm run test:load`.
+The generated Excel workbook is saved to
+`test-results/NeuroFlow_Test_Report.xlsx`. Load testing is restricted to the
+local preview; do not point it at production. GitHub Actions runs the same
+checks on pushes and pull requests to `main`, and uploads the workbook as a
+workflow artifact.
+
 ## Firebase setup
 
 1. Create a Firebase project and register a Web app.

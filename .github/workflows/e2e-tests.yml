@@ -1,0 +1,67 @@
+name: E2E Automated Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Selenium, Appium, and load tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Run tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            npm run test:appium:setup
+            npm run android:build
+            npx appium --address 127.0.0.1 --port 4723 --allow-insecure uiautomator2:chromedriver_autodownload > appium.log 2>&1 &
+            npx wait-on --timeout 120000 http://127.0.0.1:4723/status
+            node tests/run.mjs
+
+      - name: Upload Excel test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeuroFlow-BioSense-test-report
+          path: test-results/NeuroFlow_Test_Report.xlsx
+          if-no-files-found: warn
+          retention-days: 30
